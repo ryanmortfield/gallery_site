@@ -1,4 +1,4 @@
-# Dad's Photography Gallery
+# Basic Photography Site
 
 Astro site with [Sveltia CMS](https://sveltiacms.app/) for photo galleries. Hosted on Cloudflare Pages ($0/mo).
 
