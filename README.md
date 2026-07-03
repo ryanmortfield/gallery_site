@@ -16,6 +16,8 @@ Create galleries and upload photos in the CMS, then check http://localhost:4321/
 
 Full setup (GitHub, OAuth, production): see [docs/CMS_SETUP.md](docs/CMS_SETUP.md).
 
+Before go-live, update `contactEmail` in `src/config/site.ts`.
+
 ## Commands
 
 | Command | Action |

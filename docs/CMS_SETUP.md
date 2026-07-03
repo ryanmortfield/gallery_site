@@ -48,9 +48,42 @@ Photos upload to `public/images/<gallery-slug>/` automatically.
 
 ## Production: GitHub + Cloudflare Pages
 
-See previous sections in this file for GitHub repo, Cloudflare Pages deploy, and sveltia-cms-auth OAuth setup.
+### 1. Deploy the public site
 
-Before going live, set `local_backend: false` in `config.yml`.
+In [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**:
+
+| Setting | Value |
+|---------|--------|
+| Repository | `ryanmortfield/gallery_site` |
+| Production branch | `master` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+
+Node 22+ is required (`engines` in `package.json`). If the build fails, add environment variable `NODE_VERSION` = `22`.
+
+### 2. Before go-live checklist
+
+- [ ] Set `contactEmail` in `src/config/site.ts`
+- [ ] Edit **Pages → About** in the CMS (or `src/content/pages/about.md`)
+- [ ] Confirm `public/admin/config.yml` has `branch: master` (matches this repo)
+- [ ] Deploy [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) and set `backend.base_url` in `config.yml`
+- [ ] Set `local_backend: false` in `config.yml` (only after auth worker is live)
+- [ ] Commit and push — Cloudflare Pages redeploys automatically
+
+### 3. CMS auth (production uploads)
+
+1. Create a [GitHub OAuth App](https://github.com/settings/developers) (callback URL from sveltia-cms-auth docs)
+2. Deploy **sveltia-cms-auth** to Cloudflare Workers with your GitHub client ID/secret
+3. Uncomment and set in `public/admin/config.yml`:
+
+   ```yaml
+   backend:
+     base_url: https://your-auth-worker.workers.dev
+   ```
+
+4. Set `local_backend: false`, commit, and push.
+
+Dad then logs in at `yoursite.com/admin` with GitHub — no local proxy needed.
 
 ## Dad's upload cheat sheet
 

@@ -3,7 +3,7 @@
 backend:
   name: github
   repo: ryanmortfield/gallery_site
-  branch: main
+  branch: master
   # base_url: https://sveltia-cms-auth.YOUR_SUBDOMAIN.workers.dev
 
 local_backend: true

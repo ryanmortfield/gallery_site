@@ -2,15 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { getCollection } from 'astro:content';
+import { site } from '../config/site';
 
 const galleries = (await getCollection('galleries'))
 	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 	.slice(0, 6);
 ---
 
-<BaseLayout title="Basic Photography Site" description="A simple photography gallery.">
+<BaseLayout title={site.title} description="A simple photography gallery.">
 	<SiteHeader slot="header" />
-	<h1 class="page-title">Basic Photography Site</h1>
+	<h1 class="page-title">{site.title}</h1>
 	<p class="page-meta">Photography galleries</p>
 	{
 		galleries.length === 0 ? (

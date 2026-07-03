@@ -1,4 +1,6 @@
 ---
+import { site } from '../config/site';
+
 const currentPath = Astro.url.pathname;
 
 const links = [
@@ -16,7 +18,7 @@ function isCurrent(href: string) {
 
 <header class="site-header">
 	<div class="container">
-		<a class="site-logo" href="/" title="Basic Photography Site">Basic Photography Site</a>
+		<a class="site-logo" href="/" title={site.title}>{site.title}</a>
 		<nav class="site-nav" aria-label="Main">
 			{
 				links.map(({ href, label }) => (
