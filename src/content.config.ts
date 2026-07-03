@@ -1,19 +1,21 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-const trips = defineCollection({
-	loader: glob({ base: './src/content/trips', pattern: '**/*.{md,mdx}' }),
+const galleries = defineCollection({
+	loader: glob({ base: './src/content/galleries', pattern: '**/*.{md,mdx}' }),
 	schema: z.object({
 		title: z.string(),
 		date: z.coerce.date(),
 		description: z.string().optional(),
-		cover: z.string().optional(),
 		photos: z
-			.array(
-				z.object({
-					image: z.string(),
-					caption: z.string().optional(),
-				}),
+			.preprocess(
+				(val) => {
+					if (!Array.isArray(val)) return [];
+					return val.map((item) =>
+						typeof item === 'string' ? item : (item as { image: string }).image,
+					);
+				},
+				z.array(z.string()),
 			)
 			.default([]),
 	}),
@@ -26,4 +28,4 @@ const pages = defineCollection({
 	}),
 });
 
-export const collections = { trips, pages };
+export const collections = { galleries, pages };

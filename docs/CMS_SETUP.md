@@ -1,12 +1,12 @@
 # CMS setup and upload workflow
 
-This site uses **[Sveltia CMS](https://sveltiacms.app/)** (git-backed) for dad to create trips and upload photos. Astro renders the public site from files in `src/content/` and images in `public/images/`.
+This site uses **[Sveltia CMS](https://sveltiacms.app/)** (git-backed) for dad to create galleries and upload photos. Astro renders the public site from files in `src/content/` and images in `public/images/`.
 
 ## Storage layout
 
 | Path | Purpose |
 |------|---------|
-| `src/content/trips/*.md` | One file per trip (title, date, description, cover, ordered photo list) |
+| `src/content/galleries/*.md` | One file per gallery (title, date, description, photo list) |
 | `src/content/pages/about.md` | About page content |
 | `public/images/` | Uploaded photos (WebP, max 2048px — configured in CMS) |
 | `public/admin/` | CMS UI (`/admin/`) and `config.yml` |
@@ -21,7 +21,7 @@ This site uses **[Sveltia CMS](https://sveltiacms.app/)** (git-backed) for dad t
    git commit -m "Initial scaffold"
    ```
 
-2. **Start Astro + CMS proxy** (two processes, one command):
+2. **Start Astro + CMS proxy**:
 
    ```bash
    npm run dev:cms
@@ -29,73 +29,41 @@ This site uses **[Sveltia CMS](https://sveltiacms.app/)** (git-backed) for dad t
 
 3. Open **http://localhost:4321/admin/**
 
-4. When prompted, use **Sign in with token** (quickest for local testing):
-   - Or skip auth if working purely locally — the proxy writes files directly when `local_backend: true`.
+4. **Create a gallery:** Galleries → New Gallery → name + date → Save once
 
-5. **Create a trip:** Trips → New Trip → fill title, date → Save
+5. **Add photos (bulk):** Open the gallery → **Photos** → select many files or drag a batch → Save
 
-6. **Add photos:** Open the trip → Gallery → Add item → upload JPEG → Save
+6. **Verify:** Visit http://localhost:4321/galleries/
 
-7. **Reorder:** Drag gallery items, then Save
+### Gallery form
 
-8. **Verify:** Visit http://localhost:4321/trips/
+| Field | What dad does |
+|-------|----------------|
+| **Gallery name** | Scotland 2024, Wildlife, etc. |
+| **Date** | When the photos were taken |
+| **Photos** | Select or drag **many JPEGs at once** |
+| **About this gallery** | Optional intro above the whole set |
 
-### What `npm run cms:proxy` does
-
-Runs `decap-server` on port **8081**. With `local_backend: true` in `config.yml`, the CMS saves to your local filesystem instead of GitHub — no OAuth needed for development.
+Photos upload to `public/images/<gallery-slug>/` automatically.
 
 ## Production: GitHub + Cloudflare Pages
 
-### 1. Create GitHub repo
+See previous sections in this file for GitHub repo, Cloudflare Pages deploy, and sveltia-cms-auth OAuth setup.
 
-```bash
-# Update public/admin/config.yml — set backend.repo to your repo
-git remote add origin git@github.com:YOUR_USER/gallery_site.git
-git push -u origin main
-```
-
-### 2. Deploy site to Cloudflare Pages
-
-- Connect the GitHub repo in Cloudflare dashboard
-- Build command: `npm run build`
-- Output directory: `dist`
-- Node version: 22+
-
-### 3. GitHub OAuth for dad (production login)
-
-Dad needs one-click GitHub login (not a personal access token). Deploy **[sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth)**:
-
-1. Click **Deploy to Cloudflare Workers** on that repo (free tier)
-2. Register a [GitHub OAuth App](https://github.com/settings/applications/new):
-   - Callback URL: `https://YOUR-WORKER.workers.dev/callback`
-3. Set Worker env vars: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
-4. Uncomment and set `backend.base_url` in `public/admin/config.yml` to your Worker URL
-5. Commit and push — dad logs in at `yoursite.com/admin/`
-
-**For dad:** Create a dedicated GitHub account, save login in browser, bookmark `/admin/`.
-
-### 4. Disable local backend in production
-
-Before going live, remove or set `local_backend: false` in `config.yml` so saves go to GitHub (triggers Cloudflare rebuild ~1–2 min).
+Before going live, set `local_backend: false` in `config.yml`.
 
 ## Dad's upload cheat sheet
 
 1. Export JPEG from Lightroom — **2048px long edge**, quality 80–85%
 2. Go to **yoursite.com/admin** → log in
-3. **Trips → New Trip** (or open an existing trip)
-4. **Gallery → Add item** → upload photo → optional caption
-5. **Drag photos** to set order → **Save**
-6. Wait ~2 minutes → view trip on the site
+3. **Galleries → New Gallery** — name and date → Save
+4. **Photos** → select many files or drag them in → **Save**
+5. Wait ~2 minutes → view at `/galleries/your-gallery-name/`
 
-**Bulk tip:** Upload many files at once in **Asset Library**, then add gallery items by picking from the library.
+**Bulk tip:** Ctrl/Cmd+click or Shift+click to select many photos in the file picker.
 
 ## Image handling
 
-Configured in `public/admin/config.yml` under `media_libraries`:
-
 - Max file size: 10 MB
-- Auto-convert to WebP, quality 85
-- Max dimensions: 2048 × 2048
-- Stored under `public/images/` in the repo
-
-For large libraries later, migrate images to Cloudflare R2 (optional future step).
+- Auto-convert to WebP, quality 85, max 2048×2048
+- Stored under `public/images/<gallery-slug>/`

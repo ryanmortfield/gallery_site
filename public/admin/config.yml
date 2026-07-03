@@ -2,13 +2,10 @@
 
 backend:
   name: github
-  # Replace with your GitHub username/org and repo name after `git init` + push.
-  repo: YOUR_GITHUB_USER/gallery_site
+  repo: ryanmortfield/gallery_site
   branch: main
-  # After deploying sveltia-cms-auth to Cloudflare Workers, set your worker URL here:
   # base_url: https://sveltia-cms-auth.YOUR_SUBDOMAIN.workers.dev
 
-# Proxy saves to the local repo while developing (run: npm run cms:proxy)
 local_backend: true
 
 media_folder: public/images
@@ -29,32 +26,47 @@ media_libraries:
 logo_url: false
 
 collections:
-  - name: trips
-    label: Trips
-    label_singular: Trip
-    folder: src/content/trips
+  - name: galleries
+    label: Galleries
+    label_singular: Gallery
+    folder: src/content/galleries
     create: true
     slug: '{{slug}}'
     extension: md
     format: frontmatter
     sortable_fields: [title, date]
     summary: '{{title}}'
-    thumbnail: cover
+    thumbnail: photos.0
+    media_folder: public/images/{{slug}}
+    public_folder: /images/{{slug}}
     fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Date, name: date, widget: datetime }
-      - { label: Description, name: description, widget: markdown, required: false }
-      - { label: Cover Photo, name: cover, widget: image, required: false, hint: 'Shown on the trips listing page' }
-      - label: Gallery
+      - label: Gallery name
+        name: title
+        widget: string
+        hint: 'Example — Scotland 2024, Wildlife, Street photography'
+
+      - label: Date
+        name: date
+        widget: datetime
+        hint: 'When these photos were taken (or when you published the set).'
+
+      - label: Photos
         name: photos
-        widget: list
-        allow_reorder: true
-        summary: '{{fields.caption}}'
-        thumbnail: image
-        hint: 'Add photos in the order they should appear on the trip page. Drag to reorder.'
-        fields:
-          - { label: Photo, name: image, widget: image }
-          - { label: Caption, name: caption, widget: string, required: false }
+        widget: image
+        multiple: true
+        required: false
+        choose_url: false
+        accept: image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
+        hint: |
+          Click and select many photos at once (Ctrl/Cmd+click or Shift+click),
+          or drag a group of JPEGs onto the upload area.
+          Order on the site matches the order shown here.
+
+      - label: About this gallery
+        name: description
+        widget: markdown
+        required: false
+        hint: 'Optional — a short intro that appears above the photos.'
 
   - name: pages
     label: Pages
