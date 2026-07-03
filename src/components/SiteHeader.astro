@@ -1,0 +1,30 @@
+---
+const currentPath = Astro.url.pathname;
+
+const links = [
+	{ href: '/', label: 'Home' },
+	{ href: '/galleries/', label: 'Galleries' },
+	{ href: '/about/', label: 'About' },
+	{ href: '/contact/', label: 'Contact' },
+];
+
+function isCurrent(href: string) {
+	if (href === '/') return currentPath === '/';
+	return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header">
+	<div class="container">
+		<a class="site-logo" href="/" title="Basic Photography Site">Basic Photography Site</a>
+		<nav class="site-nav" aria-label="Main">
+			{
+				links.map(({ href, label }) => (
+					<a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
+						{label}
+					</a>
+				))
+			}
+		</nav>
+	</div>
+</header>

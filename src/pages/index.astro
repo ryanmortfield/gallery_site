@@ -1,30 +1,52 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { getCollection } from 'astro:content';
+
+const galleries = (await getCollection('galleries'))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 6);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<title>Basic Photography Site</title>
-		<style>
-			body {
-				font-family: system-ui, sans-serif;
-				max-width: 40rem;
-				margin: 4rem auto;
-				padding: 0 1rem;
-				line-height: 1.6;
-			}
-			nav a {
-				margin-right: 1rem;
-			}
-		</style>
-	</head>
-	<body>
-		<h1>Basic Photography Site</h1>
-		<p>Site scaffold — CMS and storage are wired up. Design and LCARS theme come next.</p>
-		<nav>
-			<a href="/galleries/">View galleries</a>
-			<a href="/admin/">CMS admin</a>
-		</nav>
-	</body>
-</html>
+<BaseLayout title="Basic Photography Site" description="A simple photography gallery.">
+	<SiteHeader slot="header" />
+	<h1 class="page-title">Basic Photography Site</h1>
+	<p class="page-meta">Photography galleries</p>
+	{
+		galleries.length === 0 ? (
+			<p class="empty-state">
+				No galleries yet. Add some in the <a href="/admin/">CMS</a>.
+			</p>
+		) : (
+			<>
+				<div class="gallery-cards">
+					{galleries.map((gallery) => {
+						const cover = gallery.data.photos[0];
+						return (
+							<a class="gallery-card" href={`/galleries/${gallery.id}/`}>
+								{cover ? (
+									<img src={cover} alt="" loading="lazy" />
+								) : (
+									<div
+										style="aspect-ratio:3/2;background:var(--bg-elevated)"
+										aria-hidden="true"
+									/>
+								)}
+								<div class="gallery-card-body">
+									<h2 class="gallery-card-title">{gallery.data.title}</h2>
+									<p class="gallery-card-meta">
+										{gallery.data.date.toLocaleDateString()} · {gallery.data.photos.length}{' '}
+										{gallery.data.photos.length === 1 ? 'photo' : 'photos'}
+									</p>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+				<p style="margin-top:2rem">
+					<a href="/galleries/">View all galleries →</a>
+				</p>
+			</>
+		)
+	}
+</BaseLayout>

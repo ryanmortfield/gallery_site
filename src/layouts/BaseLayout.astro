@@ -1,0 +1,92 @@
+---
+interface Props {
+	title: string;
+	description?: string;
+}
+
+import '../styles/global.css';
+
+const { title, description } = Astro.props;
+const siteTitle = 'Basic Photography Site';
+---
+
+<!doctype html>
+<html lang="en" data-theme="gallery">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title === siteTitle ? title : `${title} · ${siteTitle}`}</title>
+		{description && <meta name="description" content={description} />}
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<script is:inline>
+			try {
+				const t = localStorage.getItem('theme');
+				if (t === 'lcars') document.documentElement.setAttribute('data-theme', 'lcars');
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<slot name="header" />
+		<main class="container">
+			<slot />
+		</main>
+		<script>
+			const LOGO_TAPS = 5;
+			const TAP_WINDOW_MS = 2000;
+			let tapCount = 0;
+			let tapTimer: ReturnType<typeof setTimeout> | undefined;
+
+			function setTheme(theme: 'gallery' | 'lcars') {
+				const root = document.documentElement;
+				if (theme === 'lcars') {
+					root.setAttribute('data-theme', 'lcars');
+					localStorage.setItem('theme', 'lcars');
+				} else {
+					root.setAttribute('data-theme', 'gallery');
+					localStorage.removeItem('theme');
+				}
+			}
+
+			document.querySelector('.site-logo')?.addEventListener('click', (e) => {
+				tapCount += 1;
+				clearTimeout(tapTimer);
+				if (tapCount >= LOGO_TAPS) {
+					e.preventDefault();
+					tapCount = 0;
+					const isLcars = document.documentElement.getAttribute('data-theme') === 'lcars';
+					setTheme(isLcars ? 'gallery' : 'lcars');
+					return;
+				}
+				tapTimer = setTimeout(() => {
+					tapCount = 0;
+				}, TAP_WINDOW_MS);
+			});
+
+			const konami = [
+				'ArrowUp',
+				'ArrowUp',
+				'ArrowDown',
+				'ArrowDown',
+				'ArrowLeft',
+				'ArrowRight',
+				'ArrowLeft',
+				'ArrowRight',
+				'KeyB',
+				'KeyA',
+			];
+			let ki = 0;
+			document.addEventListener('keydown', (e) => {
+				if (e.code === konami[ki]) {
+					ki += 1;
+					if (ki === konami.length) {
+						ki = 0;
+						setTheme('lcars');
+					}
+				} else {
+					ki = e.code === konami[0] ? 1 : 0;
+				}
+			});
+		</script>
+	</body>
+</html>

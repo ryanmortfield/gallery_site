@@ -1,0 +1,53 @@
+---
+interface Props {
+	photos: string[];
+	galleryId: string;
+	alt?: string;
+}
+
+const { photos, galleryId, alt = 'Gallery photo' } = Astro.props;
+---
+
+{
+	photos.length > 0 ? (
+		<div class="gallery-grid" id={galleryId}>
+			{photos.map((src) => (
+				<a
+					href={src}
+					data-pswp-width="2048"
+					data-pswp-height="1536"
+					target="_blank"
+					rel="noopener"
+				>
+					<img src={src} alt={alt} loading="lazy" decoding="async" />
+				</a>
+			))}
+		</div>
+	) : null
+}
+
+<script define:vars={{ galleryId }}>
+	import PhotoSwipeLightbox from 'photoswipe/lightbox';
+	import 'photoswipe/style.css';
+
+	function initGallery() {
+		const lightbox = new PhotoSwipeLightbox({
+			gallery: `#${galleryId}`,
+			children: 'a',
+			pswpModule: () => import('photoswipe'),
+		});
+		lightbox.init();
+		return lightbox;
+	}
+
+	let lightbox = initGallery();
+
+	document.addEventListener('astro:before-swap', () => {
+		lightbox?.destroy();
+	});
+
+	document.addEventListener('astro:page-load', () => {
+		lightbox?.destroy();
+		lightbox = initGallery();
+	});
+</script>

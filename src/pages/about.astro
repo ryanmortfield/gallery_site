@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { getEntry, render } from 'astro:content';
+
+const about = await getEntry('pages', 'about');
+if (!about) throw new Error('About page content not found');
+const { Content } = await render(about);
+---
+
+<BaseLayout title="About">
+	<SiteHeader slot="header" />
+	<h1 class="page-title">{about.data.title}</h1>
+	<div class="prose">
+		<Content />
+	</div>
+</BaseLayout>

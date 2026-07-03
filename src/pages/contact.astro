@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+
+// Replace with your email before going live
+const contactEmail = 'photos@example.com';
+---
+
+<BaseLayout title="Contact">
+	<SiteHeader slot="header" />
+	<h1 class="page-title">Contact</h1>
+	<div class="prose">
+		<p>
+			For inquiries about prints or collaborations, get in touch by email.
+		</p>
+		<p>
+			<a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+		</p>
+	</div>
+</BaseLayout>

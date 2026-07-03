@@ -1,4 +1,7 @@
 ---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import PhotoGallery from '../../components/PhotoGallery.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -11,55 +14,29 @@ export async function getStaticPaths() {
 
 const { gallery } = Astro.props;
 const { Content } = await render(gallery);
+const galleryId = `gallery-${gallery.id}`;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<title>{gallery.data.title}</title>
-		<style>
-			body {
-				font-family: system-ui, sans-serif;
-				max-width: 64rem;
-				margin: 2rem auto;
-				padding: 0 1rem;
-			}
-			.gallery {
-				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-				gap: 1rem;
-				margin-top: 2rem;
-			}
-			.gallery img {
-				width: 100%;
-				height: 12rem;
-				object-fit: cover;
-				border-radius: 0.25rem;
-				display: block;
-			}
-			.meta {
-				color: #666;
-			}
-		</style>
-	</head>
-	<body>
-		<p><a href="/galleries/">← All galleries</a></p>
-		<h1>{gallery.data.title}</h1>
-		<p class="meta">{gallery.data.date.toLocaleDateString()}</p>
-		{gallery.data.description && <Content />}
-		{
-			gallery.data.photos.length > 0 ? (
-				<div class="gallery">
-					{gallery.data.photos.map((src) => (
-						<a href={src} target="_blank" rel="noopener">
-							<img src={src} alt={gallery.data.title} loading="lazy" />
-						</a>
-					))}
-				</div>
-			) : (
-				<p>No photos yet — add them in the <a href="/admin/">CMS</a>.</p>
-			)
-		}
-	</body>
-</html>
+<BaseLayout title={gallery.data.title}>
+	<SiteHeader slot="header" />
+	<h1 class="page-title">{gallery.data.title}</h1>
+	<p class="page-meta">{gallery.data.date.toLocaleDateString()}</p>
+	{gallery.data.description && (
+		<div class="prose">
+			<Content />
+		</div>
+	)}
+	{
+		gallery.data.photos.length > 0 ? (
+			<PhotoGallery
+				photos={gallery.data.photos}
+				galleryId={galleryId}
+				alt={gallery.data.title}
+			/>
+		) : (
+			<p class="empty-state">
+				No photos yet — add them in the <a href="/admin/">CMS</a>.
+			</p>
+		)
+	}
+</BaseLayout>
